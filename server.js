@@ -8,7 +8,7 @@ const { scanProject } = require("./scanner");
 const execFileAsync = promisify(execFile);
 
 const PORT = Number(process.env.PORT || 5173);
-const HOST = "127.0.0.1";
+const HOST = "0.0.0.0";
 const API_KEY = process.env.OPENAI_API_KEY;
 const MODEL = process.env.OPENAI_MODEL || "gpt-5-mini";
 const ROOT = __dirname;
