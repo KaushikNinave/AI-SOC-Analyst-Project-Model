@@ -1,0 +1,20 @@
+# Local database and generated incident reports
+data/*.sqlite3
+reports/
+
+# Downloaded training datasets
+data/datasets/**
+!data/datasets/README.md
+
+# Model larger than GitHub's regular file limit
+data/models/cicids2017_live_rf.pkl
+
+# Python and Node generated files
+__pycache__/
+*.py[cod]
+node_modules/
+
+# Local secrets
+.env
+.env.*
+!.env.example

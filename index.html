@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI SOC Analyst</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section id="authGate" class="auth-gate" hidden>
+    <form class="auth-card" id="authForm">
+      <div class="brand-mark">S</div><h1>AI SOC Analyst</h1>
+      <p id="authIntro">Verify your SecOps analyst account to open the console.</p>
+      <label>Analyst username<input id="authUsername" autocomplete="username" required minlength="3" maxlength="64"></label>
+      <label id="confirmPasswordLabel">Password<input id="authPassword" type="password" autocomplete="current-password" required minlength="12" maxlength="256"></label>
+      <label id="confirmPasswordWrap" hidden>Confirm password<input id="authPasswordConfirm" type="password" autocomplete="new-password" minlength="12" maxlength="256"></label>
+      <button class="primary-button" id="authSubmit">Sign in</button><p id="authError" role="alert"></p>
+      <small>First run creates a local analyst account. Passwords are salted and hashed in the local SQLite database.</small>
+    </form>
+  </section>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div>
+        <h1>AI SOC ANALYST</h1>
+        <p>SIEM PLATFORM</p>
+      </div>
+    </div>
+    <nav class="nav-list" aria-label="Main navigation">
+      <a class="active" href="#dashboard" data-view="dashboard"><span class="nav-icon icon-dashboard"></span> Dashboard</a>
+      <a href="#security-scan" data-view="security-scan"><span class="nav-icon icon-shield"></span> Security Scan</a>
+      <a href="#live-alerts" data-view="live-alerts"><span class="nav-icon icon-alerts"></span> Live Alerts</a>
+      <a href="#events-log" data-view="events-log"><span class="nav-icon icon-events"></span> Events Log</a>
+      <a href="#live-traffic" data-view="live-traffic"><span class="nav-icon icon-sources"></span> Live Traffic</a>
+      <a href="#ports" data-view="ports"><span class="nav-icon icon-sources"></span> Live Ports</a>
+      <a href="#ml-analytics" data-view="ml-analytics"><span class="nav-icon icon-ml"></span> ML Analytics</a>
+      <a href="#mitre" data-view="mitre"><span class="nav-icon icon-mitre"></span> MITRE ATT&CK</a>
+      <a href="#response" data-view="response"><span class="nav-icon icon-response"></span> Response Center</a>
+      <a href="#sources" data-view="sources"><span class="nav-icon icon-sources"></span> Log Sources</a>
+      <a href="#agents" data-view="agents"><span class="nav-icon icon-agents"></span> Endpoint Agents</a>
+      <a href="#dataset" data-view="dataset"><span class="nav-icon icon-dataset"></span> Dataset Manager</a>
+      <a href="#reports" data-view="reports"><span class="nav-icon icon-reports"></span> PDF Reports</a>
+      <a href="#settings" data-view="settings"><span class="nav-icon icon-settings"></span> Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <p>SYSTEM VERSION v1.0.0</p>
+      <p>SIMULATION MODE: ACTIVE</p>
+    </div>
+  </aside>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="status-strip">
+        <span class="status-ok">● SYSTEM OPERATIONAL</span>
+        <span id="apiStatus">▤ API: CHECKING</span>
+        <span>ML: NOT TRAINED</span>
+      </div>
+      <div class="mode-strip">
+        <span>LOCAL SOC MONITORING</span>
+        <time id="clock">--:--:--</time>
+      </div>
+    </header>
+
+    <section class="view active-view" id="dashboard">
+      <div class="kpi-grid">
+        <article class="kpi-card"><span>TOTAL INGESTED EVENTS</span><strong id="totalEvents">0</strong><b class="kpi-icon icon-events"></b></article>
+        <article class="kpi-card"><span>ACTIVE ALERTS</span><strong class="amber" id="activeAlerts">0</strong><b class="kpi-icon icon-alerts"></b></article>
+        <article class="kpi-card"><span>CRITICAL THREAT ALERTS</span><strong class="red" id="criticalAlerts">0</strong><b class="kpi-icon icon-shield"></b></article>
+        <article class="kpi-card"><span>ANOMALIES DETECTED</span><strong class="green" id="anomalyCount">0</strong><b class="kpi-icon icon-radar"></b></article>
+        <article class="kpi-card"><span>ALERT REVIEW THRESHOLD</span><strong class="green" id="reviewThreshold">75%</strong><b class="kpi-icon icon-ml"></b></article>
+      </div>
+
+      <div class="chart-grid">
+        <article class="panel">
+          <h2>Live TCP Connection Traffic</h2>
+          <div class="chart-placeholder traffic-chart" id="eventVolumeChart" aria-label="Live active TCP connections over time">Waiting for live connection samples…</div>
+        </article>
+        <article class="panel">
+          <h2>Pending Threat Breakdown</h2>
+          <div class="chart-placeholder threat-chart" id="threatBreakdown" aria-label="Threat category breakdown">Threat categories will appear after alerts are recorded.</div>
+        </article>
+      </div>
+
+      <article class="panel table-panel">
+        <div class="panel-title-row"><h2>Recent Active Security Alerts</h2><p>Click row to view analyst dossier</p></div>
+        <div class="table-scroll"><table><thead><tr><th>Alert ID</th><th>Timestamp</th><th>Source IP</th><th>Target IP</th><th>Threat Category</th><th>MITRE ID</th><th>Confidence</th><th>Risk</th><th>Severity</th><th>Action</th></tr></thead><tbody id="dashboardAlerts"></tbody></table></div>
+      </article>
+    </section>
+
+    <section class="view" id="security-scan">
+      <div class="page-heading">
+        <div><h2>System Security Scan</h2><p>Windows Defender full scan request plus live Windows security and local project checks</p></div>
+        <div class="scan-controls"><button class="primary-button" id="scanNowBtn">Start full system scan</button></div>
+      </div>
+      <article class="panel scan-summary">
+        <div class="score-ring" id="scoreRing" style="--score: 0"><span id="scanScore">--%</span></div>
+        <div class="scan-summary-copy"><span class="scan-eyebrow">BASELINE CHECK PASS RATE</span><h3 id="scanState">Waiting for scan</h3><p id="scanDetail">Click Start full system scan to request a Windows Defender full scan and run host and project checks.</p><p class="scan-meta">Target: <b id="scanTarget">This Windows computer</b> <span id="scanTimestamp"></span></p></div>
+        <div class="scan-pass-count"><strong id="scanPassCount">— / —</strong><span>checks passed</span></div>
+      </article>
+      <div class="scan-layout">
+        <article class="panel"><div class="panel-title-row"><div><h2>Scan checks</h2><p>Run on demand; Windows Defender scan runs independently in the background</p></div><span class="tag tag-blue" id="scanScope">WINDOWS HOST + PROJECT</span></div><div class="scan-check-list" id="scanChecks"><p class="scan-empty">No scan has been run yet.</p></div></article>
+        <aside class="panel scan-scope-panel"><h2>Scan scope</h2><p>Requests a Windows Defender full scan, checks live firewall, Defender, Remote Desktop, SMBv1, listener exposure, and the local project baseline.</p><p>Windows Defender reports malware detections in Windows Security. The baseline score summarizes checks that this dashboard can read; it is not a guarantee that the computer is vulnerability-free.</p></aside>
+      </div>
+    </section>
+
+    <section class="view" id="live-alerts">
+      <div class="page-heading"><div><h2>Live Security Incidents & Alerts</h2><p>Real-time threat monitoring feed analyzed by AI and rule detection pipeline</p></div><div class="filters"><input id="alertSearch" placeholder="Search IP, threat, or MITRE..."><select id="severityFilter"><option value="all">All Severities</option><option>Medium</option><option>High</option><option>Critical</option></select></div></div>
+      <article class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Alert ID</th><th>Timestamp</th><th>Source IP</th><th>Target IP</th><th>Threat Category</th><th>MITRE Technique</th><th>Confidence</th><th>Risk Score</th><th>Severity</th><th>Response Status</th></tr></thead><tbody id="liveAlertRows"></tbody></table></div></article>
+    </section>
+
+    <section class="view" id="events-log">
+      <div class="page-heading"><div><h2>Normalized Security Log Events</h2><p>Raw telemetry ingested from local Windows events, syslog, and the attack simulator</p></div><div class="filters"><input id="eventSearch" placeholder="Search IP, event type, action..."><button class="secondary-button" id="pollWindowsEventsBtn">Poll Windows Security log</button></div></div>
+      <article class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Evt ID</th><th>Timestamp</th><th>Source</th><th>Source IP</th><th>Target IP:Port</th><th>Protocol</th><th>Event Type</th><th>Action</th><th>Status</th></tr></thead><tbody id="eventRows"></tbody></table></div></article>
+    </section>
+
+    <section class="view" id="ml-analytics">
+      <div class="page-heading"><div><h2>ML Analytics</h2><p>Isolation Forest anomaly detection and Random Forest attack classification</p></div></div>
+      <div class="analytics-grid"><article class="panel metric-deep"><span>Isolation Forest</span><strong id="ifAnomalyMetric">0 recorded anomalies</strong><p>Counts stored alerts whose anomaly score reached the configured review threshold.</p></article><article class="panel metric-deep"><span>Random Forest</span><strong id="analyticsReviewThreshold">Analyst review</strong><p>Classifies supplied flow features; investigate flagged connections with supporting endpoint and network telemetry.</p></article><article class="panel metric-deep"><span>Risk Engine</span><strong>0–100 score</strong><p>Combines severity, heuristic signal, model confidence, and asset importance.</p></article></div>
+    </section>
+
+    <section class="view" id="mitre"><div class="page-heading"><div><h2>MITRE ATT&CK Threat Matrix Mapping</h2><p>Structured mapping of detected adversary tactics, techniques, and procedures</p></div></div><div class="mitre-grid" id="mitreGrid"></div></section>
+    <section class="view" id="response"><div class="page-heading"><div><h2>Response Center</h2><p>Live Windows TCP approvals create a scoped outbound firewall block; simulated and imported events remain audit-only.</p></div></div><article class="panel table-panel"><p id="responseStatus" role="status" aria-live="polite"></p><div class="table-scroll"><table><thead><tr><th>Action ID</th><th>Incident</th><th>Recommended Action</th><th>Target</th><th>Status</th><th>Control</th></tr></thead><tbody id="responseRows"></tbody></table></div></article></section>
+    <section class="view" id="sources"><div class="page-heading"><div><h2>Log Collectors & Data Sources</h2><p>Choose a source to open its records, monitoring view, or setup details.</p></div><button class="secondary-button" id="pollWazuhBtn">Poll Wazuh alert feed</button></div><p class="dataset-note">A source marked Future Work is not connected in this prototype. Wazuh requires server environment variables WAZUH_API_URL and WAZUH_API_TOKEN.</p><div class="source-grid" id="sourceGrid"></div><article class="panel source-detail" id="sourceDetail" aria-live="polite" hidden></article></section>
+    <section class="view" id="agents"><div class="page-heading"><div><h2>Endpoint Agents</h2><p>Agent status for monitored laptops, servers, and critical assets</p></div></div><div class="source-grid" id="agentGrid"></div></section>
+
+    <section class="view" id="dataset">
+      <div class="page-heading"><div><h2>CICIDS2017 Dataset Management & Background Trainer</h2><p>Train an attack-pattern classifier from the included CICIDS2017 balanced flow dataset</p></div></div>
+      <article class="panel dataset-panel"><h3>CICIDS2017 multiclass training</h3><p>Import the complete 2.52-million-row, seven-label Kaggle dataset into SQLite. The trainer samples balanced rows from this SQLite table.</p><div class="dataset-form"><label>Training dataset:<input value="data/datasets/cicids2017/archive (1).zip" readonly></label><label>Target column:<input value="Attack Type" readonly></label><button class="secondary-button" id="inspectDatasetBtn">Inspect ZIP</button><button class="secondary-button" id="importDatasetBtn">Import all rows to SQLite</button><button class="primary-button" id="runScanBtn">▷ Train from SQLite</button></div><p id="datasetStatus" role="status" aria-live="polite">Checking model and dataset status…</p><p id="datasetStoreStatus" role="status" aria-live="polite"></p><p id="datasetDetails"></p><p class="dataset-note">SQLite stores all imported labels and 52 numeric flow features in the cicids2017_rows table. Training fits a 100-tree Random Forest and full/live Isolation Forests from a balanced sample of that table.</p><p>SQLite database: <code id="databasePath">data/soc_analyst.sqlite3</code></p></article>
+      <article class="panel dataset-panel"><h3>Safe attack-scenario simulator</h3><p>Replays an included CICIDS feature record through the detection pipeline. It does not send attack traffic.</p><div class="report-form"><select id="simScenario"><option>Normal Traffic</option><option>Brute Force</option><option>Port Scanning</option><option>DoS</option><option>DDoS</option><option>Web Attacks</option><option>Bots</option></select><button class="primary-button" id="runSimulatorBtn">Run scenario</button></div><p id="simulatorStatus" role="status" aria-live="polite"></p></article>
+      <article class="panel dataset-panel"><h3>Classify a CICIDS flow record</h3><p>Submit any available flow fields. The adapter records FULL, PARTIAL, or MINIMAL feature compatibility.</p><label for="flowFeatures">Flow features JSON</label><textarea id="flowFeatures" rows="5" spellcheck="false">{"Destination Port": 443, "Flow Duration": 10000, "Total Fwd Packets": 8, "Total Backward Packets": 6}</textarea><button class="primary-button" id="predictFlowBtn">Classify flow</button><p id="predictionStatus" role="status" aria-live="polite"></p></article>
+    </section>
+
+    <section class="view" id="ports">
+      <div class="page-heading"><div><h2>Live Local Ports</h2><p>Current listeners and UDP endpoints reported by Windows on this machine</p></div><button class="secondary-button" id="refreshPortsBtn">Refresh now</button></div>
+      <article class="panel"><div class="panel-title-row"><div><h2>Open TCP listeners and UDP endpoints</h2><p id="portsUpdated">Waiting for the first local port inventory…</p></div><span class="tag tag-blue" id="portsCount">—</span></div><div class="table-scroll"><table><thead><tr><th>Protocol</th><th>Local address</th><th>Port</th><th>Process ID</th><th>State</th></tr></thead><tbody id="openPortRows"><tr><td colspan="5">Loading local ports…</td></tr></tbody></table></div></article>
+      <article class="panel table-panel"><div class="panel-title-row"><div><h2>Common service ports</h2><p>“Not listening” means no local listener/bound endpoint was returned for this port.</p></div></div><div class="table-scroll"><table><thead><tr><th>Port</th><th>Current local state</th><th>Protocol</th></tr></thead><tbody id="commonPortRows"></tbody></table></div><p class="dataset-note">This is a local OS inventory refreshed every 5 seconds. It does not test remote hosts or prove that a port is reachable through the firewall.</p><p>Snapshots are stored in SQLite at <code>data/soc_analyst.sqlite3</code>.</p></article>
+    </section>
+
+    <section class="view" id="live-traffic">
+      <div class="page-heading"><div><h2>Live TCP Flow Detection</h2><p>Windows established connections scored by the CICIDS-trained flow model</p></div><button class="secondary-button" id="refreshFlowsBtn">Refresh now</button></div>
+      <article class="panel"><div class="panel-title-row"><div><h2>Observed active connections</h2><p id="flowsUpdated">Waiting for the first connection snapshot…</p></div><span class="tag tag-blue" id="flowsCount">—</span></div><div class="table-scroll"><table><thead><tr><th>Observed flow</th><th>Destination port</th><th>Age</th><th>Model class</th><th>Confidence</th><th>Review state</th></tr></thead><tbody id="liveFlowRows"><tr><td colspan="6">Loading active connections…</td></tr></tbody></table></div></article>
+      <article class="panel"><h3>Telemetry and response scope</h3><p class="dataset-note">Windows supplies established TCP endpoints, process IDs, destination ports, and connection age. The live model uses destination port and flow duration only; the configured confidence threshold appears in Settings. Loopback traffic is excluded. This view does not inspect packet payloads, and short-lived connections between polls may be missed. A “potential attack” is a model flag for analyst review, not proof of compromise. When an analyst approves a live flow, the server adds a Windows Firewall outbound block for that exact remote IP and TCP port. This requires the dashboard server to run as Administrator. Dataset, Wazuh, and other non-live alerts are recorded as simulated approvals because they do not identify a verified local connection to block. Firewall rules can be removed from Response Center.</p><p>Database: <code id="liveFlowDatabase">data/soc_analyst.sqlite3</code></p></article>
+    </section>
+
+    <section class="view" id="reports">
+      <div class="page-heading"><div><h2>Executive PDF Incident Reports</h2><p>Generate and download PDF dossiers from stored alert and response records</p></div></div>
+      <article class="panel report-generator"><h3>Generate PDF Dossier for Security Incident</h3><div class="report-form"><select id="reportIncidentSelect" aria-label="Select an incident"><option value="">-- Select Alert Incident --</option></select><button class="primary-button" id="generateReportBtn" data-report-action>Generate & Download PDF</button></div><p id="reportStatus" role="status" aria-live="polite"></p></article>
+      <article class="panel table-panel"><h2>Generated Report Archive</h2><table><thead><tr><th>Report Filename</th><th>File Size</th><th>Created At</th><th>Download Link</th></tr></thead><tbody id="reportArchiveRows"><tr><td colspan="4">Loading reports…</td></tr></tbody></table></article>
+    </section>
+
+    <section class="view" id="settings"><div class="page-heading"><div><h2>Settings</h2><p>Configure alert review threshold and asset criticality for risk scoring</p></div></div><article class="panel settings-panel"><label>Alert Review Threshold<input type="range" min="70" max="80" value="75" id="modelThreshold"><span id="modelThresholdValue">75%</span></label><label>Asset IP to criticality multiplier (1.0–1.5)<textarea id="assetMap" rows="4">{}</textarea></label><button class="primary-button" id="saveSettingsBtn">Save SOC settings</button><p id="settingsStatus" role="status"></p><label><input type="checkbox" checked disabled> Require analyst approval for response</label><p class="dataset-note">Local response approval is simulated. Firewall enforcement requires a separately configured and permissioned connector.</p><button class="secondary-button" id="logoutBtn">Sign out</button></article></section>
+  </main>
+
+  <section class="chat-widget" aria-label="AI SOC assistant">
+    <button class="chat-launcher" id="chatLauncher" aria-label="Open AI SOC co-worker chat"><span class="chat-face">AI</span><span class="chat-dot"></span></button>
+    <div class="chat-panel" id="chatPanel" aria-live="polite">
+      <div class="chat-header"><div class="chat-avatar">AI</div><div><strong>Nova, SOC Co-Worker</strong><p>Local dashboard answers · online search optional</p></div><button class="chat-close" id="chatClose" aria-label="Close chat">x</button></div>
+      <div class="quick-prompts" aria-label="Suggested questions"><button data-prompt="What is the current situation?">Situation</button><button data-prompt="What should analyst do next?">Next steps</button><button data-prompt="Explain highest risk attack">Explain risk</button></div>
+      <div class="chat-messages" id="chatMessages"><div class="message bot visible">Hi, I am Nova. I can help you investigate alerts, explain attacks, and suggest SOC response steps.</div></div>
+      <form class="chat-input-row" id="chatForm"><input id="chatInput" type="text" autocomplete="off" placeholder="Ask Nova about this SOC situation..."><button type="submit">Send</button></form>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
