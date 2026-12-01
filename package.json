@@ -1,0 +1,22 @@
+{
+  "name": "ai-soc-analyst-project-model",
+  "version": "1.0.0",
+  "description": "This repository excludes the local SQLite database, generated incident reports, Python cache files, and CICIDS dataset ZIP archives. Dataset instructions are in `data/datasets/README.md`. Model `.pkl` files use Git Large File Storage (Git LFS); install Git LFS before cloning if you need the model artifacts.",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KaushikNinave/AI-SOC-Analyst-Project-Model.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/KaushikNinave/AI-SOC-Analyst-Project-Model/issues"
+  },
+  "homepage": "https://github.com/KaushikNinave/AI-SOC-Analyst-Project-Model#readme"
+}
